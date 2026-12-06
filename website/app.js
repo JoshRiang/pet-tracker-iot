@@ -30,6 +30,8 @@
   const petList = document.getElementById("pet-list");
   const mapEmpty = document.getElementById("map-empty");
   const mapCount = document.getElementById("map-count");
+  const mapMeta = document.getElementById("map-meta");
+  const petCount = document.getElementById("pet-count");
   const gatewayState = document.getElementById("gateway-state");
   const settingsDialog = document.getElementById("settings-dialog");
   const apiInput = document.getElementById("api-input");
@@ -54,8 +56,8 @@
   }
 
   function setConnection(mode, label) {
-    connectionPill.classList.remove("pill-online", "pill-offline", "pill-neutral");
-    connectionPill.classList.add(`pill-${mode}`);
+    connectionPill.classList.remove("status-online", "status-offline", "status-neutral");
+    connectionPill.classList.add(`status-${mode}`);
     connectionLabel.textContent = label;
   }
 
@@ -129,10 +131,10 @@
   function render() {
     if (state.online) {
       setConnection("online", "Gateway online");
-      gatewayState.textContent = state.gateway && state.gateway.wifi ? "Wi-Fi linked" : "Wi-Fi down";
+      gatewayState.textContent = state.gateway && state.gateway.wifi ? "Online" : "Wi-Fi down";
     } else {
       setConnection("offline", "Gateway offline");
-      gatewayState.textContent = state.lastError || "No response";
+      gatewayState.textContent = "Offline";
     }
 
     renderPets();
@@ -146,8 +148,8 @@
       const empty = document.createElement("div");
       empty.className = "empty-state";
       empty.innerHTML =
-        '<p class="empty-title">No collars reporting</p>' +
-        '<p class="empty-copy">The gateway is waiting for a telemetry packet on 433 MHz.</p>';
+        '<p class="empty-title">No collars yet</p>' +
+        '<p class="empty-copy">Power a collar and wait for its first 433 MHz packet.</p>';
       petList.append(empty);
       return;
     }
@@ -159,10 +161,10 @@
 
   function buildPetCard(pet) {
     const card = document.createElement("article");
-    card.className = "pet-card";
+    card.className = "pet-row";
 
     const top = document.createElement("div");
-    top.className = "pet-top";
+    top.className = "pet-row-top";
 
     const identity = document.createElement("div");
     identity.className = "pet-identity";
@@ -197,7 +199,7 @@
     );
 
     const footer = document.createElement("div");
-    footer.className = "pet-footer";
+    footer.className = "pet-row-foot";
 
     const coords = document.createElement("span");
     coords.className = "pet-coords";
@@ -233,7 +235,16 @@
   function renderMap() {
     const visible = state.pets.filter((pet) => pet.fix && Number.isFinite(Number(pet.lat)) && Number.isFinite(Number(pet.lng)));
 
-    mapCount.textContent = `${visible.length} collar${visible.length === 1 ? "" : "s"}`;
+    mapCount.textContent = String(visible.length);
+    petCount.textContent = String(state.pets.length);
+
+    const ages = state.pets
+      .map((pet) => Number(pet.age_ms))
+      .filter((age) => Number.isFinite(age));
+    mapMeta.textContent = ages.length
+      ? `Last packet ${formatAge(Math.min(...ages))}`
+      : "No packets yet";
+
     mapEmpty.hidden = visible.length > 0;
 
     const seen = new Set();
@@ -246,8 +257,8 @@
       const icon = L.divIcon({
         className: "",
         html: `<div class="pet-marker ${status}">${escapeHtml(String(id).slice(0, 2).toUpperCase())}</div>`,
-        iconSize: [34, 34],
-        iconAnchor: [17, 17],
+        iconSize: [28, 28],
+        iconAnchor: [14, 14],
       });
 
       if (markers.has(id)) {

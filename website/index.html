@@ -5,21 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>WhereIsMyDoggie: Pet Tracker</title>
   <meta name="description" content="LoRa pet tracker dashboard for the WhereIsMyDoggie ESP32 project." />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="ambient ambient-a"></div>
-  <div class="ambient ambient-b"></div>
-
-  <header class="topbar">
+  <header class="appbar">
     <a class="brand" href="#" aria-label="WhereIsMyDoggie home">
       <span class="brand-mark" aria-hidden="true">W</span>
-      <span class="brand-text">WhereIsMyDoggie</span>
+      <span class="brand-copy">
+        <strong>WhereIsMyDoggie</strong>
+        <small>Collar network</small>
+      </span>
     </a>
-    <div class="topbar-actions">
-      <span id="connection-pill" class="pill pill-neutral">
-        <span class="pill-dot"></span>
+
+    <div class="appbar-actions">
+      <span id="connection-pill" class="status-pill status-neutral">
+        <span class="status-dot"></span>
         <span id="connection-label">Connecting</span>
       </span>
       <button id="settings-button" class="icon-button" aria-label="Gateway settings" title="Gateway settings">
@@ -28,45 +30,57 @@
     </div>
   </header>
 
-  <main class="shell">
-    <section class="hero">
-      <p class="eyebrow">ESP32 · LoRa · FreeRTOS</p>
-      <h1>Find them before<br />the trail goes cold.</h1>
-      <p class="hero-copy">
-        A long-range collar network for the pets that treat the neighbourhood like a personal kingdom.
-        The gateway listens for their coordinates and puts them here.
-      </p>
-    </section>
-
-    <section class="dashboard">
-      <article class="panel map-panel">
-        <div class="panel-head">
-          <div>
-            <p class="panel-kicker">Live map</p>
-            <h2>Collar positions</h2>
-          </div>
-          <span id="map-count" class="subtle">0 collars</span>
+  <main class="app-main">
+    <div class="page-head">
+      <div>
+        <h1>Collar network</h1>
+        <p>Last known positions from the 433 MHz link.</p>
+      </div>
+      <div class="summary">
+        <div class="summary-item">
+          <span id="map-count">0</span>
+          <small>collars</small>
         </div>
-        <div id="map" class="map" role="application" aria-label="Map of pet collar positions"></div>
-        <div id="map-empty" class="map-empty">
-          <span class="map-empty-icon">◎</span>
-          <p>No position yet. Power a collar and wait for its first LoRa packet.</p>
+        <div class="summary-item">
+          <span id="gateway-state">Offline</span>
+          <small>gateway</small>
         </div>
-      </article>
+        <div class="summary-item">
+          <span>5 s</span>
+          <small>interval</small>
+        </div>
+      </div>
+    </div>
 
-      <aside class="panel pets-panel">
+    <div class="workspace">
+      <section class="panel map-panel">
         <div class="panel-head">
-          <div>
-            <p class="panel-kicker">Network</p>
-            <h2>Collars</h2>
+          <h2>Map</h2>
+          <span id="map-meta">No packets yet</span>
+        </div>
+        <div class="map-wrap">
+          <div id="map" role="application" aria-label="Map of collar positions"></div>
+          <div id="map-empty" class="map-empty">
+            <p class="map-empty-title">No position yet</p>
+            <p>Power a collar and wait for its first LoRa packet.</p>
           </div>
-          <span id="gateway-state" class="subtle">Gateway offline</span>
+        </div>
+        <div class="map-foot">
+          <span>OpenStreetMap</span>
+          <span>LoRa 433 MHz</span>
+        </div>
+      </section>
+
+      <aside class="panel collars-panel">
+        <div class="panel-head">
+          <h2>Collars</h2>
+          <span id="pet-count">0</span>
         </div>
 
         <div id="pet-list" class="pet-list">
           <div class="empty-state">
-            <p class="empty-title">No collars reporting</p>
-            <p class="empty-copy">The gateway is waiting for a telemetry packet on 433 MHz.</p>
+            <p class="empty-title">No collars yet</p>
+            <p class="empty-copy">Power a collar and wait for its first 433 MHz packet.</p>
           </div>
         </div>
 
@@ -76,46 +90,38 @@
           <span><i class="legend-dot nofix"></i> No fix</span>
         </div>
       </aside>
-    </section>
+    </div>
 
-    <section class="panel notes-panel">
-      <div class="panel-head">
-        <div>
-          <p class="panel-kicker">How it works</p>
-          <h2>Two radios, one small ritual</h2>
-        </div>
+    <section class="panel system-panel" aria-label="System configuration">
+      <div class="system-row">
+        <span>Radio</span>
+        <strong>LoRa 433 MHz, SF7, 125 kHz</strong>
       </div>
-      <div class="notes-grid">
-        <div class="note">
-          <span class="note-index">01</span>
-          <h3>Collar reads the sky</h3>
-          <p>NEO-6M turns satellite timing into latitude and longitude. The ESP32 keeps the latest fix in a mutex-protected snapshot.</p>
-        </div>
-        <div class="note">
-          <span class="note-index">02</span>
-          <h3>LoRa carries it home</h3>
-          <p>SX1278 sends a compact packet every five seconds. A second collar can relay a packet when the first one is out of range.</p>
-        </div>
-        <div class="note">
-          <span class="note-index">03</span>
-          <h3>The gateway translates</h3>
-          <p>The home ESP32 receives the packet, serves this dashboard over Wi-Fi, and mirrors the latest state to Blynk when a token is configured.</p>
-        </div>
+      <div class="system-row">
+        <span>Telemetry</span>
+        <strong>5 s interval, 2-hop relay</strong>
+      </div>
+      <div class="system-row">
+        <span>Gateway API</span>
+        <strong>/api/pets, JSON</strong>
+      </div>
+      <div class="system-row">
+        <span>Firmware</span>
+        <strong>ESP32, FreeRTOS</strong>
       </div>
     </section>
   </main>
 
-  <footer class="footer">
-    <span>Group 6 · Real Time Systems and Internet of Things · Universitas Indonesia</span>
-    <span class="footer-sep">·</span>
-    <span>WhereIsMyDoggie 2026</span>
+  <footer class="app-foot">
+    <span>Group 6, Real Time Systems and Internet of Things, Universitas Indonesia</span>
+    <span>2026</span>
   </footer>
 
   <dialog id="settings-dialog" class="settings-dialog">
     <form method="dialog" class="settings-card">
       <div class="settings-head">
         <div>
-          <p class="panel-kicker">Connection</p>
+          <p class="settings-kicker">Connection</p>
           <h2>Gateway address</h2>
         </div>
         <button class="icon-button" value="cancel" aria-label="Close settings">×</button>
