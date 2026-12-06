@@ -127,10 +127,10 @@ CMD|TGT=P1|ACT=FIND|N=5
 
 Group 6:
 
-- Otniel Kristian Sianturi — 2406401571
-- Arkaan Pasya Seplitara — 2406408073
-- Michael Christian — 2406348944
-- Joshua Richardo Riangkamang — 2406361946
+- Otniel Kristian Sianturi: 2406401571
+- Arkaan Pasya Seplitara: 2406408073
+- Michael Christian: 2406348944
+- Joshua Richardo Riangkamang: 2406361946
 
 ## License
 

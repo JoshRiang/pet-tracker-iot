@@ -191,8 +191,8 @@
     const metrics = document.createElement("div");
     metrics.className = "pet-metrics";
     metrics.append(
-      metric("Battery", Number.isFinite(pet.battery) ? `${pet.battery}%` : "—"),
-      metric("Satellites", Number.isFinite(pet.sat) ? String(pet.sat) : "—"),
+      metric("Battery", Number.isFinite(pet.battery) ? `${pet.battery}%` : "n/a"),
+      metric("Satellites", Number.isFinite(pet.sat) ? String(pet.sat) : "n/a"),
       metric("Updated", formatAge(pet.age_ms))
     );
 
@@ -300,7 +300,7 @@
   }
 
   function formatAge(ms) {
-    if (!Number.isFinite(Number(ms))) return "—";
+    if (!Number.isFinite(Number(ms))) return "n/a";
     const seconds = Math.max(0, Math.round(Number(ms) / 1000));
     if (seconds < 60) return `${seconds}s ago`;
     const minutes = Math.round(seconds / 60);
