@@ -1,0 +1,19 @@
+# secrets
+code/master/secrets.h
+
+# build output
+build/
+*.bin
+*.elf
+*.map
+
+# editor / OS
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+
+# generated report artifacts
+report/render/
+report/unz/
