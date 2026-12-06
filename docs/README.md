@@ -2,7 +2,9 @@
 
 This folder holds the build photographs and the final wiring documentation.
 
-**Current status:** the wiring is not final, so the photo set is intentionally empty. The report describes the planned wiring and the firmware pin map; it does not claim that the physical build has been photographed yet.
+The dashboard preview used by the root README lives at `docs/images/dashboard.png`. It is a real screenshot of the empty state, not a mockup.
+
+**Current status:** the wiring is not final, so the hardware photo set is intentionally empty. The report describes the planned wiring and the firmware pin map; it does not claim that the physical build has been photographed yet.
 
 When the harness is final, add:
 

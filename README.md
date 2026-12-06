@@ -106,6 +106,10 @@ cp code/master/secrets.example.h code/master/secrets.h
 
 The gateway serves JSON at `/api/pets` and accepts commands at `/api/command`. The static dashboard in `website/` talks to that API.
 
+![WhereIsMyDoggie dashboard](docs/images/dashboard.png)
+
+*The actual page served from `website/`, captured before a gateway was connected. This is the empty state: the map and collar cards fill in after the first LoRa packet. No sample data is injected.*
+
 ```bash
 python3 -m http.server 8080 --directory website
 ```
